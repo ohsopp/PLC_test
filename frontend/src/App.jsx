@@ -50,14 +50,17 @@ function App() {
     })
 
     es.addEventListener('udp_data', (e) => {
-      const data = JSON.parse(e.data)
+      const data = JSON.parse(e.data || '{}')
+      const payload = String(data.payload ?? data.data ?? '')
+      const raw = String(data.raw ?? '')
+      const displayText = payload || raw || '(빈 데이터)'
       setMessages((prev) => [
         ...prev,
         {
           type: 'data',
-          text: data.data,
+          text: displayText,
           addr: data.addr,
-          raw: data.raw,
+          raw: raw,
           time: new Date(),
         },
       ])
@@ -205,7 +208,7 @@ function App() {
                   {msg.type === 'data' && msg.addr && (
                     <span className="msg-addr">[{msg.addr}]</span>
                   )}
-                  <span className="msg-text">{msg.text}</span>
+                  <span className="msg-text">{msg.text ?? '(데이터 없음)'}</span>
                 </div>
               ))
             )}

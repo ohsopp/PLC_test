@@ -42,12 +42,14 @@ def udp_listener(ip: str, port: int):
             try:
                 sock.settimeout(1.0)
                 data, addr = sock.recvfrom(1024)
+                xfmt = "".join(f"x{b:02x}" for b in data)
                 try:
                     text = data.decode("utf-8")
+                    payload = xfmt if (not text or "\x00" in text or not text.isprintable()) else text
                 except UnicodeDecodeError:
-                    text = data.hex()
+                    payload = xfmt
                 broadcast("udp_data", {
-                    "data": text,
+                    "payload": payload,
                     "raw": data.hex(),
                     "addr": f"{addr[0]}:{addr[1]}",
                 })
@@ -139,4 +141,4 @@ def health():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True, threaded=True)
+    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False, threaded=True)
